@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Test & cache
+.pytest_cache/
+.coverage
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.broker/
+
+# Virtual environment
+venv/
+.venv/

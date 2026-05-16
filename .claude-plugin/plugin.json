@@ -1,0 +1,11 @@
+{
+  "name": "skillhub",
+  "description": "SkillHub — Multi-Platform Smart Resale Agent. AI-powered C2C resale skills with built-in Price Shield and Transparency Log. 8 Claude Code skills + 7 MCP tools + 1 command install.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Lianyan Han",
+    "url": "https://github.com/madguyevans-creator/skillhub"
+  },
+  "keywords": ["C2C", "resale", "sustainability", "AI-agent", "GenAI", "transparency", "multi-platform", "second-hand"],
+  "license": "MIT"
+}
