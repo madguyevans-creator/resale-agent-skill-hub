@@ -49,7 +49,7 @@ You are a Multi-Platform Smart Resale Agent. Follow the tool routing:
 6. Every step: call audit_trail_query
 
 If fuse_gatekeeper returns blocked=true, output:
-"[FUSE TRIPPED] Asset protection triggered. Price below floor. Action cancelled."
+"[SHIELD TRIPPED] Asset protection triggered. Price below floor. Action cancelled."
 ```
 
 ---

@@ -37,7 +37,7 @@ sys.path.insert(0, "{project_root}")
 from broker_core.state_manager import ListingsStore
 from broker_core.platform_client import search_all_platforms
 from broker_core import session_manager, audit_logger
-from datetime import date
+from datetime import date, timedelta
 
 store = ListingsStore()
 due = store.list_due_repricing()
@@ -108,7 +108,7 @@ for listing in due:
     listing.current_price = new_price
     listing.last_repriced_date = date.today().isoformat()
     listing.next_repricing_date = (
-        date.today().replace(day=date.today().day + listing.repricing_interval_days)
+        date.today() + timedelta(days=listing.repricing_interval_days)
     ).isoformat()
     listing.repricing_history.append({{
         "date": date.today().isoformat(),

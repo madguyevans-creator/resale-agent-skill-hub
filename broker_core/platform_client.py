@@ -454,11 +454,9 @@ class DepopClient(PlatformClient):
             return []
 
     def search_sold(self, query: str, max_results: int = 10) -> list[PriceResult]:
-        # Depop API includes sold flag in search results
+        # Depop API includes sold flag in search results — filter for sold only
         results = self.search(query, max_results)
-        for r in results:
-            r.is_sold = True
-        return [r for r in results if r.is_sold] if results else results
+        return [r for r in results if r.is_sold]
 
     def publish(self, draft: ListingDraft) -> Optional[str]:
         if self.mock_mode:

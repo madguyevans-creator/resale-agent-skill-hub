@@ -11,6 +11,7 @@ Usage:
 Protocol spec: https://modelcontextprotocol.io/docs/concepts/architecture
 """
 
+import inspect
 import json
 import os
 import sys
@@ -45,13 +46,18 @@ RESOURCES = {}
 def tool(name: str, description: str, parameters: dict):
     """Decorator: register a function as an MCP tool."""
     def decorator(func):
+        sig = inspect.signature(func)
+        required = [
+            p_name for p_name, p in sig.parameters.items()
+            if p.default is inspect.Parameter.empty
+        ]
         TOOLS[name] = {
             "name": name,
             "description": description,
             "inputSchema": {
                 "type": "object",
                 "properties": parameters,
-                "required": list(parameters.keys()),
+                "required": required,
             },
             "handler": func,
         }
@@ -124,7 +130,14 @@ def cognitive_intake(image_base64: str = "", image_url: str = "") -> dict:
     else:
         return {"error": "Provide image_base64 or image_url"}
 
-    from skills.broker_recognize.scripts.recognize import ANALYSIS_PROMPT, parse_response, ProductInfo
+    import importlib.util
+    recognize_path = Path(__file__).resolve().parent.parent / "skills" / "broker-recognize" / "scripts" / "recognize.py"
+    spec = importlib.util.spec_from_file_location("recognize", recognize_path)
+    recognize = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(recognize)
+    ANALYSIS_PROMPT = recognize.ANALYSIS_PROMPT
+    parse_response = recognize.parse_response
+    ProductInfo = recognize.ProductInfo
 
     client = Anthropic(api_key=api_key)
     resp = client.messages.create(
@@ -211,6 +224,15 @@ def generate_xai_pricing(brand: str, product_name: str, model: str = "", conditi
         {"platform": r.platform, "price": r.price, "is_sold": r.is_sold}
         for r in results[:10]
     ]
+
+    # Log to audit trail (same as the scheduler check script does)
+    audit_logger.log_pricing(
+        item_id="pricing_" + query.replace(" ", "_"),
+        recommended_price=report.get("recommended_price", 0),
+        rationale=report.get("rationale", ""),
+        data_point_count=len(results),
+        sold_count=len(sold),
+    )
 
     return report
 
@@ -447,7 +469,8 @@ def platform_auth_trigger(platform: str = "all", action: str = "check") -> dict:
         results = {}
         for plat in platforms:
             try:
-                ok = session_manager.login(plat)
+                session = session_manager.login(plat)
+                ok = session is not None
                 results[plat] = {"success": ok, "message": f"Login {'OK' if ok else 'failed'}"}
             except Exception as e:
                 results[plat] = {"success": False, "error": str(e)}
