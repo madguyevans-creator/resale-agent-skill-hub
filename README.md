@@ -27,7 +27,7 @@ skillhub/
 │   ├── broker-schedule/          # Step 5: Repricing interval & cron/launchd
 │   ├── broker-fuse/              # Step 6: Price Shield (floor price)
 │   └── broker-delist/            # Step 7: Auto-detect sale → delist all
-├── tests/                        # 24 tests
+├── tests/                        # 41 tests
 └── docs/                         # Setup guides for MCP clients
 ```
 
@@ -57,7 +57,7 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 Without this key, photo recognition will fail.
 
-### Python 3.10+
+### Python 3.9+
 
 ### Playwright (for platform auth)
 
